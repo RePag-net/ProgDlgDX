@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: ODialogD2.cpp
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -104,18 +104,20 @@ namespace RePag
 				case WM_COMMAND		:	pDialog = (CODialog*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 														if(pDialog->pfnWM_Command){ pDialog->WM_Command_Dialog(uiMessage, wParam, lParam); return NULL; }
 														else break;
-				case WM_CLOSE			:	DestroyWindow(hWnd);
+				case WM_CLOSE			: if(hWnd == hWndErstes) ((CODialog*)GetWindowLongPtr(hWnd, GWLP_USERDATA))->WM_Close();
+														DestroyWindow(hWnd);
 														return NULL;
-				case WM_DESTROY		: if(hWnd == hWndErstes) PostQuitMessage(0);
+				case WM_DESTROY		: if(hWnd == hWndErstes) 	PostQuitMessage(0);
+														return NULL;
 			}
 			return DefWindowProc(hWnd, uiMessage, wParam, lParam);
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------
 	}
 }
-void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_ const VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ bool bModalA,
-																									_In_ LRESULT CALLBACK WndProc_DLG(HWND, unsigned int, WPARAM, LPARAM),
-																									_In_ STDeviceResources* pstDeviceResourcesA)
+void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_ const VMEMORY vmMemory, _In_z_ const char* pcWindowName,	_In_ bool bModalA, 
+																											_In_ LRESULT CALLBACK WndProc_DLG(HWND, unsigned int, WPARAM, LPARAM),
+																											_In_ STDeviceResources* pstDeviceResourcesA)
 {
 	COElementV(vmMemory, pstDeviceResourcesA);
 
@@ -130,7 +132,7 @@ void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_ const VMEMORY vmMemor
 	vstWindowConstraction->wndClass.style = CS_OWNDC;
 	vstWindowConstraction->wndClass.cbClsExtra = 0;
 	vstWindowConstraction->wndClass.cbWndExtra = 16;
-	vstWindowConstraction->wndClass.hInstance = hInstance;
+	vstWindowConstraction->wndClass.hInstance = NULL;
 	vstWindowConstraction->wndClass.lpfnWndProc = WndProc_Dialog;
 	vstWindowConstraction->wndClass.hCursor = LoadCursor(nullptr, IDC_ARROW);
 	vstWindowConstraction->wndClass.hbrBackground = nullptr;
@@ -159,15 +161,15 @@ void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_ const VMEMORY vmMemor
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_z_ const char* pcWindowName, _In_ bool bModalA,
-																									_In_ LRESULT CALLBACK WndProc_DLG(HWND, unsigned int, WPARAM, LPARAM),
-																									_In_ STDeviceResources* pstDeviceResourcesA)
+																											_In_ LRESULT CALLBACK WndProc_DLG(HWND, unsigned int, WPARAM, LPARAM),
+																											_In_ STDeviceResources* pstDeviceResourcesA)
 {
 	CODialogV(vmDialog, pcWindowName, bModalA, WndProc_DLG, pstDeviceResourcesA);
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 VMEMORY __vectorcall RePag::DirectX::CODialog::COFreiV(void)
 {
-	DeleteWndClass(GetClassWord(hWndElement, GCW_ATOM));
+  UnregisterClass(asWndClassName.c_Str(), (HINSTANCE)GetWindowLongPtr(hWndElement, GWLP_HINSTANCE));
 
 	void* pvDialoge = vthlDialoge->ThIteratorToBegin_Lock(); void* pvLoschen = nullptr;
 	while(pvDialoge){
@@ -211,7 +213,7 @@ void __vectorcall RePag::DirectX::CODialog::OnPaint(void)
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::CODialog::InitPaint(void)
+void __vectorcall RePag::DirectX::CODialog::WM_InitPaint(void)
 {
 	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 	
@@ -231,12 +233,13 @@ void __vectorcall RePag::DirectX::CODialog::WM_Size(LPARAM lParam)
 	ThreadSafe_Begin();
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
-
 		CreateWindowSizeDependentResources();
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
 	ThreadSafe_End();
 }
-//-------------------------------------------------------------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::WM_Move_Dialog(void)
 {
 	if(hWndElement){ RECT rcWindow; GetWindowRect(hWndElement, &rcWindow); ptPosition.x = rcWindow.left; ptPosition.y = rcWindow.top; }
@@ -252,6 +255,18 @@ void __vectorcall RePag::DirectX::CODialog::WM_Command_Dialog(_In_ unsigned int 
 	stThreadId->pElement = this; stThreadId->dwThreadId = stthWM_Command->dwThreadId; vthlThreadId->ThToEnd(stThreadId);
 
 	if(stthWM_Command->hThread){ SetThreadPriority(stthWM_Command->hThread, THREAD_PRIORITY_NORMAL); ResumeThread(stthWM_Command->hThread); }
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::WM_Close(void)
+{
+	void* pvDialoge = vthlDialoge->ThIteratorToBegin(); HWND hWnd;
+	while(pvDialoge){
+		hWnd = ((CODialog*)vthlDialoge->Element(pvDialoge))->HWND_Element();
+		if(hWnd != hWndErstes) PostMessage(hWnd, WM_CLOSE, NULL, NULL);
+ 		vthlDialoge->DeleteFirstElement(pvDialoge, false);
+	}
+	vthlDialoge->ThIteratorEnd();
+
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::SetFont(STFont& stFont)
@@ -313,17 +328,18 @@ void __vectorcall RePag::DirectX::CODialog::CreateWindowDialog(_In_ HWND hWndMai
 				vstWindowConstraction->wndClass.lpszClassName = vstWindowConstraction->asName.c_Str();
 			}
 		}
-		lHeight = lHeightA; lWidth = lWidthA; ptPosition.x = lPos_x; ptPosition.y = lPos_y;
+    asWndClassName = vstWindowConstraction->asName;	lHeight = lHeightA; lWidth = lWidthA; ptPosition.x = lPos_x; ptPosition.y = lPos_y;
 
 		hWndElement = CreateWindowEx(vstWindowConstraction->dwExtendStyle, vstWindowConstraction->asName.c_Str(), vstWindowConstraction->asName.c_Str(),
-																 vstWindowConstraction->dwWindowStyle, ptPosition.x, ptPosition.y, lWidth, lHeight, hWndMain, nullptr, hInstance, this);
+																 vstWindowConstraction->dwWindowStyle, ptPosition.x, ptPosition.y, lWidth, lHeight, hWndMain, nullptr,
+																 vstWindowConstraction->wndClass.hInstance, this);
 
 		if(!hWndErstes && !hWndMain) hWndErstes = hWndElement;
 		if(hWndElement){
 			SetWindowText(hWndElement, vstWindowConstraction->vbTitel); SetWindowLongPtr(hWndElement, GWLP_USERDATA, (LONG_PTR)this);
 			RECT rcClient; GetClientRect(hWndElement, &rcClient); lWidth = rcClient.right; lHeight = rcClient.bottom;
 			VMFrei(vstWindowConstraction->vbTitel); vstWindowConstraction->asName.~COStringA(); VMFrei(vstWindowConstraction); vstWindowConstraction = nullptr;
-			InitPaint();
+			WM_InitPaint();
 			PostMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		}
 	}
@@ -378,16 +394,20 @@ long __vectorcall RePag::DirectX::CODialog::SetVisible(_In_ bool bVisible, _In_ 
 				if(msg.message == WM_COMMAND) WM_Command_Dialog(WM_COMMAND, msg.wParam, msg.lParam);
 				else{ if(!TranslateAccelerator(msg.hwnd, hAccelerator, &msg)){ TranslateMessage(&msg); DispatchMessage(&msg); } }
 			}
-			if(pElement) ((CODialog*)pElement)->ThreadSafe_Begin();
+			//if(pElement) ((CODialog*)pElement)->ThreadSafe_Begin();
+			return NULL;
 		}
 		if(bModal){
 			void* pvDialoge = vthlDialoge->ThIteratorToBegin();
 			while(pvDialoge){ EnableWindow(((CODialog*)vthlDialoge->Element(pvDialoge))->HWND_Element(), true); vthlDialoge->NextElement(pvDialoge); }
 			vthlDialoge->ThIteratorEnd();
 		}
+	}
+ 	else{ 
+		lReturn = lReturnA;
+		//PostThreadMessage(dwThreadID, WM_QUIT, NULL, NULL);
 		ShowWindow(hWndElement, SW_HIDE);
 	}
-	else{ lReturn = lReturnA; PostThreadMessage(dwThreadID, WM_QUIT, NULL, NULL); }
 	return lReturn;
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
@@ -396,16 +416,23 @@ void __vectorcall RePag::DirectX::CODialog::Close(void)
 	PostMessage(hWndElement, WM_CLOSE, NULL, NULL);
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::GetDeviceResource(_Out_ STDeviceResources*& pstDeviceResourcesA)
+{
+  ThreadSafe_Begin();
+  pstDeviceResourcesA = pstDeviceResources;
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::Icon(_In_ long lIcon)
 {
 	if(hWndElement) SetClassLongPtr(hWndElement, GCLP_HICON, lIcon);
-	else vstWindowConstraction->wndClass.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(lIcon));
+	else vstWindowConstraction->wndClass.hIcon = LoadIcon((HINSTANCE)GetWindowLongPtr(hWndElement, GWLP_HINSTANCE), MAKEINTRESOURCE(lIcon));
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::IconSm(_In_ long lIconSm)
 {
 	if(hWndElement) SetClassLongPtr(hWndElement, GCLP_HICONSM, lIconSm);
-	else vstWindowConstraction->wndClass.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(lIconSm));
+	else vstWindowConstraction->wndClass.hIconSm = LoadIcon((HINSTANCE)GetWindowLongPtr(hWndElement, GWLP_HINSTANCE), MAKEINTRESOURCE(lIconSm));
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::Menu(_In_ long lMenu)
@@ -445,10 +472,46 @@ void __vectorcall RePag::DirectX::CODialog::LinearGradientEndPoint(_Out_ D2D1_PO
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::CODialog::GradientStops(_Out_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
+void __vectorcall RePag::DirectX::CODialog::GetGradientStops(_Out_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
 {
 	ThreadSafe_Begin();
 	gs2GradientStopsA[0] = gs2GradientStops[0];
 	gs2GradientStopsA[1] = gs2GradientStops[1];
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::SetGradientStops(_In_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
+{
+	ThreadSafe_Begin();
+	gs2GradientStops[0] = gs2GradientStopsA[0];
+	gs2GradientStops[1] = gs2GradientStopsA[1];
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::SetGradientColor_1_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha)
+{
+	ThreadSafe_Begin();
+	crfGradient_1_0 = D2D1::ColorF(RGB(ucBlue, ucGreen, ucRed), fAlpha);
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::SetGradientColor_1_0(_In_ D2D1_COLOR_F& crfGradient)
+{
+	ThreadSafe_Begin();
+	crfGradient_1_0 = crfGradient;
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::SetGradientColor_2_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha)
+{
+	ThreadSafe_Begin();
+	crfGradient_2_1 = D2D1::ColorF(RGB(ucBlue, ucGreen, ucRed), fAlpha);
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::CODialog::SetGradientColor_2_1(_In_ D2D1_COLOR_F& crfGradient)
+{
+	ThreadSafe_Begin();
+	crfGradient_2_1 = crfGradient;
 	ThreadSafe_End();
 }

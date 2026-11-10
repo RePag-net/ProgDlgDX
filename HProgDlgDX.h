@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: HProgDlgDX.h
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -47,13 +47,6 @@ __declspec(dllimport) void __vectorcall RePag::System::DeleteEvent(HANDLE hEreig
 using namespace RePag::DirectX;
 
 //-------------------------------------------------------------------------------------------------------------------------------------------
-typedef struct STTHWndClass
-{
-  bool bBreak;
-  CRITICAL_SECTION csWndClass;
-} STTHWndClass;
-DWORD WINAPI thDeleteWndClass(void* pvParam);
-//-------------------------------------------------------------------------------------------------------------------------------------------
 typedef struct STThreadId
 {
   DWORD dwThreadId;
@@ -62,12 +55,9 @@ typedef struct STThreadId
 //-------------------------------------------------------------------------------------------------------------------------------------------
 extern COList* vthlThreadId;
 extern COList* vthlDialoge;
-extern HINSTANCE hInstance;
 extern VMEMORY vmDialog;
 extern HANDLE htqTimerQueue;
 extern char pcRePag_GraphicGroup[];
-//-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall DeleteWndClass(ATOM atWndClass);
 //-------------------------------------------------------------------------------------------------------------------------------------------
 #define WM_INITPAINT WM_USER
 //-------------------------------------------------------------------------------------------------------------------------------------------
@@ -77,7 +67,6 @@ namespace RePag
   {
     //---------------------------------------------------------------------------------------------------------------------------------------
     __declspec(dllexport) VMEMORY __vectorcall VMDialog(void);
-    __declspec(dllexport) HINSTANCE __vectorcall Hinstance(void);
     __declspec(dllexport) HACCEL __vectorcall Accelerator(void);
     __declspec(dllexport) HANDLE __vectorcall TimerQueue(void);
     __declspec(dllexport) void __vectorcall Cursorform(const char* pcCursor);

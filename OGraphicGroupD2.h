@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: OGraphicGroupD2.h
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -34,8 +34,8 @@ namespace RePag
     //---------------------------------------------------------------------------------------------------------------------------------------
 		class __declspec(dllexport) COGraphicGroup : public COGraphic
 		{
-      friend LRESULT CALLBACK WndProc_GraphicGroup(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
-      friend DWORD WINAPI thWM_Command_GraphicGroup(_In_ void* pvParam);
+        friend LRESULT CALLBACK WndProc_GraphicGroup(_In_ HWND hWnd, _In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
+        friend DWORD WINAPI thWM_Command_GraphicGroup(_In_ void* pvParam);
 
       private:
         bool bLinearGradient;
@@ -52,8 +52,8 @@ namespace RePag
         float fEdgeRadius_X;
         float fEdgeRadius_Y;
         void __vectorcall OnRender(void);
-        void __vectorcall InitPaint(void);
         void __vectorcall OnPaint(void);
+        void __vectorcall WM_InitPaint(void);
         void __vectorcall WM_Size(_In_ LPARAM lParam);
         void __vectorcall WM_Command_GraphicGroup(_In_ unsigned int uiMessage, _In_ WPARAM wParam, _In_ LPARAM lParam);
 
@@ -63,7 +63,7 @@ namespace RePag
         void __vectorcall COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiDElementA,
                                           _In_ STDeviceResources* pstDeviceResourcesA);
         VMEMORY __vectorcall COFreiV(void);
-        void __vectorcall CreteWindowInGroup(_In_ COGraphic* pGraphic, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
+        void __vectorcall CreateWindowInGroup(_In_ COGraphic* pGraphic, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
         void(__vectorcall* pfnOnRender)(_In_ COGraphicGroup* pSwitchGroup);
         void(__vectorcall* pfnWM_Command)(_In_ HWND, _In_ unsigned int, _In_ WPARAM, _In_ LPARAM);
         void __vectorcall SetFont(_In_ STFont& stFont);
@@ -75,13 +75,19 @@ namespace RePag
         bool __vectorcall GetLinearGradient(void);
         void __vectorcall LinearGradientStartPoint(_Out_ D2D1_POINT_2F& ptfStartPointA);
         void __vectorcall LinearGradientEndPoint(_Out_ D2D1_POINT_2F& ptfEndPointA);
-        void __vectorcall GradientStops(_Out_ D2D1_GRADIENT_STOP GradientStopsA[2]);
+        void __vectorcall GetGradientStops(_Out_ D2D1_GRADIENT_STOP GradientStopsA[2]);
+        void __vectorcall SetGradientStops(_In_ D2D1_GRADIENT_STOP gs2GradientStopsA[2]);
+        void __vectorcall SetGradientColor_1_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+        void __vectorcall SetGradientColor_1_0(_In_ D2D1_COLOR_F& crfGradient);
+        void __vectorcall SetGradientColor_2_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha);
+        void __vectorcall SetGradientColor_2_1(_In_ D2D1_COLOR_F& crfGradient);
 
     };
 		//---------------------------------------------------------------------------------------------------------------------------------------
-		__declspec(dllexport) COGraphicGroup* __vectorcall COGraphicGroupV(_In_ const char* pcWindowName, _In_ unsigned int uiIDElement, _In_ STDeviceResources* pstDeviceResourcesA);
-		__declspec(dllexport) COGraphicGroup* __vectorcall COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiIDElement,
-																																			 _In_ STDeviceResources* pstDeviceResourcesA);
+		__declspec(dllexport) COGraphicGroup* __vectorcall COGraphicGroupV(_In_ const char* pcWindowName, _In_ unsigned int uiIDElement,
+                                                                       _In_ STDeviceResources* pstDeviceResourcesA);
+		__declspec(dllexport) COGraphicGroup* __vectorcall COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, 
+                                                                       _In_ unsigned int uiIDElement, _In_ STDeviceResources* pstDeviceResourcesA);
   };
 		//---------------------------------------------------------------------------------------------------------------------------------------
 }

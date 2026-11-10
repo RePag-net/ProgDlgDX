@@ -66,5 +66,9 @@
     <None Include="ClassDiagram.cd">
       <Filter>Ressourcendateien</Filter>
     </None>
+    <None Include="RePag.DirectX.nuspec" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Release.txt" />
   </ItemGroup>
 </Project>

@@ -68,7 +68,7 @@ BEGIN
         BLOCK "040704b0"
         BEGIN
             VALUE "CompanyName", "RePag"
-            VALUE "FileDescription", "Program und Dialog Element DirectX"
+            VALUE "FileDescription", "Program und Dialog Element 32bit"
             VALUE "FileVersion", "1.0.0.1"
             VALUE "InternalName", "ProgDlgDX"
             VALUE "LegalCopyright", "Copyright (C) 2026 René Pagel"

@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: OElementD2.cpp
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -185,7 +185,7 @@ void __vectorcall RePag::DirectX::COElement::NewWindowPosition(_In_ long lPos_x,
 {
 	ThreadSafe_Begin();
 	ptPosition.x = lPos_x; ptPosition.y = lPos_y;
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
+	SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, NULL, NULL, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -193,28 +193,28 @@ void __vectorcall RePag::DirectX::COElement::NewWindowPosition(_In_ POINT& ptPos
 {
 	ThreadSafe_Begin();
 	ptPosition = ptPositionA;
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
+	SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, NULL, NULL, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COElement::NewWindowSize(_In_ long lHeightA, _In_ long lWidthA)
 {
 	ThreadSafe_Begin();
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidthA, lHeightA, false);
+	SetWindowPos(hWndElement, NULL, NULL, NULL, lWidthA, lHeightA, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COElement::NewWindowHeight(_In_ long lHeightA)
 {
 	ThreadSafe_Begin();
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeightA, false);
+	SetWindowPos(hWndElement, NULL, NULL, NULL, lWidth, lHeightA, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COElement::NewWindowWidth(_In_ long lWidthA)
 {
 	ThreadSafe_Begin();
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidthA, lHeight, false);
+	SetWindowPos(hWndElement, NULL, NULL, NULL, lWidthA, lHeight, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -222,14 +222,15 @@ void __vectorcall RePag::DirectX::COElement::NewWindow(_In_ long lHeightA, _In_ 
 {
 	ThreadSafe_Begin();
 	ptPosition.x = lPos_x; ptPosition.y = lPos_y;
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidthA, lHeightA, false);
+	SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidthA, lHeightA, SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COElement::ChangeWindowSize(_In_ long lHeightA, _In_ long lWidthA)
 {
+
 	ThreadSafe_Begin();
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidthA, lHeightA, false);
+	SetWindowPos(hWndElement, NULL, NULL, NULL, lWidth + lWidthA, lHeight + lHeightA, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -237,7 +238,7 @@ void __vectorcall RePag::DirectX::COElement::ChangeWindowPosition(_In_ long lPos
 {
 	ThreadSafe_Begin();
 	ptPosition.x += lPos_x; ptPosition.y += lPos_y;
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
+  SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, NULL, NULL, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------

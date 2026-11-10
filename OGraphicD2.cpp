@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: OGraphicD2.cpp
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -29,8 +29,8 @@ SOFTWARE.
 #include "OGraphicGroupD2.h"
 #include "ODialogD2.h"
 //-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COGraphic::COGraphicV(_In_ const VMEMORY vmMemory, _In_ const char* pcClassName, _In_ const char* pcWindowName,
-																										_In_ unsigned int uiElementA,	_In_ STDeviceResources* pstDeviceResourcesA)
+void __vectorcall RePag::DirectX::COGraphic::COGraphicV(_In_ const VMEMORY vmMemory, _In_ const char* pcClassName, _In_ const char* pcWindowName, 
+																												_In_ unsigned int uiElementA, _In_ STDeviceResources* pstDeviceResourcesA)
 {
 	COElementV(vmMemory, pstDeviceResourcesA);
 
@@ -39,9 +39,7 @@ void __vectorcall RePag::DirectX::COGraphic::COGraphicV(_In_ const VMEMORY vmMem
 	vstWindowConstraction->dwExtendStyle = WS_EX_LEFT | WS_EX_NOPARENTNOTIFY;
 	vstWindowConstraction->uiIDElement = uiElementA;
 	vstWindowConstraction->asWindowName = pcWindowName;
-	BYTE ucBytes_Name = (BYTE)StrLength(pcClassName);
-	vstWindowConstraction->vbClassName = VMBlock(ucBytes_Name + 1); vstWindowConstraction->vbClassName[ucBytes_Name] = 0;
-	MemCopy(vstWindowConstraction->vbClassName, pcClassName, ucBytes_Name);
+	vstWindowConstraction->asClassName = pcClassName;
 	bGraphicGroup = false;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
@@ -68,14 +66,16 @@ void __vectorcall RePag::DirectX::COGraphic::CreateWindowGraphic(_In_ HWND hWndM
 
 		lHeight = lHeightA; lWidth = lWidthA; ptPosition.x = lPos_x; ptPosition.y = lPos_y;
 
-		hWndElement = CreateWindowEx(vstWindowConstraction->dwExtendStyle, vstWindowConstraction->vbClassName, vstWindowConstraction->asWindowName.c_Str(),
+		hWndElement = CreateWindowEx(vstWindowConstraction->dwExtendStyle, vstWindowConstraction->asClassName.c_Str(), vstWindowConstraction->asWindowName.c_Str(),
 																 vstWindowConstraction->dwWindowStyle, ptPosition.x, ptPosition.y, lWidth, lHeight, hWndMain,
-																 reinterpret_cast<HMENU>(static_cast<LONG_PTR>(vstWindowConstraction->uiIDElement)), hInstance, this);
+																 reinterpret_cast<HMENU>(static_cast<LONG_PTR>(vstWindowConstraction->uiIDElement)),
+																 GetModuleHandle(NULL), this);
 
 		if(hWndElement){
 			SetWindowLongPtr(hWndElement, GWLP_USERDATA, (LONG_PTR)this);
 			RECT rcClient; GetClientRect(hWndElement, &rcClient);	lWidth = rcClient.right; lHeight = rcClient.bottom;
-			VMFrei(vstWindowConstraction->vbClassName); vstWindowConstraction->asWindowName.~COStringA(); VMFrei(vstWindowConstraction); vstWindowConstraction = nullptr;
+			vstWindowConstraction->asClassName.~COStringA(); vstWindowConstraction->asWindowName.~COStringA();
+			VMFrei(vstWindowConstraction); vstWindowConstraction = nullptr;
 			PostMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		}
 	}
@@ -103,10 +103,12 @@ void __vectorcall RePag::DirectX::COGraphic::Background(void)
 	D2D1_POINT_2F ptfStartPoint = D2D1::Point2F(0.0f, 0.0f); D2D1_POINT_2F ptfEndPoint = D2D1::Point2F(0.0f, 0.0f);
 	if(bGraphicGroup){
 		COGraphicGroup* pGraphicGroup = (COGraphicGroup*)GetWindowLongPtr(GetParent(hWndElement), GWLP_USERDATA);
-		if(!pGraphicGroup->GetLinearGradient()) ifD2D1Context6->Clear(pGraphicGroup->GetBackgroundColor(crfBackground));
+		if(!pGraphicGroup->GetLinearGradient()){ D2D1_COLOR_F crfBackgroundA;
+			ifD2D1Context6->Clear(pGraphicGroup->GetBackgroundColor(crfBackgroundA)); return;
+		}
 		else{
 			D2D1_GRADIENT_STOP gs2GradientStops[2];
-			pGraphicGroup->GradientStops(gs2GradientStops);
+			pGraphicGroup->GetGradientStops(gs2GradientStops);
 			if(FAILED(ifD2D1Context6->CreateGradientStopCollection(gs2GradientStops, 2, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &ifGradientStops))) goto Error;
 			pGraphicGroup->LinearGradientStartPoint(ptfStartPoint);
 			ptfStartPoint.x -= (float)ptPosition.x; ptfStartPoint.y -= (float)ptPosition.y;
@@ -124,10 +126,11 @@ bool __vectorcall RePag::DirectX::COGraphic::Background_Dialog(ID2D1GradientStop
 																															 D2D1_POINT_2F& ptfStartPoint, D2D1_POINT_2F& ptfEndPoint)
 {
 	CODialog* pDialog = (CODialog*)GetWindowLongPtr(GetParent(hWndElement), GWLP_USERDATA);
-	if(!pDialog->GetLinearGradient()) ifD2D1Context6->Clear(pDialog->GetBackgroundColor(crfBackground));
+  if(!pDialog->GetLinearGradient()){ D2D1_COLOR_F crfBackgroundA;
+		ifD2D1Context6->Clear(pDialog->GetBackgroundColor(crfBackgroundA)); return false; }
 	else{
 		D2D1_GRADIENT_STOP gs2GradientStops[2];
-		pDialog->GradientStops(gs2GradientStops);
+		pDialog->GetGradientStops(gs2GradientStops);
 		if(FAILED(ifD2D1Context6->CreateGradientStopCollection(gs2GradientStops, 2, D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, &ifGradientStops))) return false;
 		pDialog->LinearGradientStartPoint(ptfStartPoint);
 		ptfStartPoint.x -= (float)ptPosition.x; ptfStartPoint.y -= (float)ptPosition.y;
@@ -144,6 +147,6 @@ void __vectorcall RePag::DirectX::COGraphic::Background_Rectangle(ID2D1GradientS
 	if(SUCCEEDED(ifD2D1Context6->CreateLinearGradientBrush(
 		D2D1::LinearGradientBrushProperties(ptfStartPoint, ptfEndPoint),
 		D2D1::BrushProperties(1.0f, D2D1::IdentityMatrix()), ifGradientStops, &ifMainGradientBrush)))
-		ifD2D1Context6->FillRectangle(&D2D1::RectF(0.0f, 0.0f, (float)lWidth, (float)lHeight), ifMainGradientBrush);
+		ifD2D1Context6->FillRectangle(D2D1::RectF(0.0f, 0.0f, (float)lWidth, (float)lHeight), ifMainGradientBrush);
 	SafeRelease(&ifMainGradientBrush);
 }

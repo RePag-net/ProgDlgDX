@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: ProgDlgDX.cpp
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -31,14 +31,9 @@ SOFTWARE.
 #pragma comment(lib, "D2d1")
 #pragma comment(lib, "Dwrite")
 //-------------------------------------------------------------------------------------------------------------------------------------------
-HINSTANCE hInstance;
 VMEMORY vmDialog;
 HACCEL hAccelerator;
 HANDLE htqTimerQueue;
-COList* vthlWndKlassen;
-HANDLE heWndKlassen;
-HANDLE hthWndKlassen;
-STTHWndClass thstWndClass;
 COList* vthlDialoge;
 COList* vthlThreadId;
 char pcRePag_GraphicGroup[] = "RePag_GraphicGroup";
@@ -66,8 +61,6 @@ void __vectorcall RePagPrgDX_Begin(void)
   wndClass.lpszClassName = pcRePag_GraphicGroup;
   wndClass.lpfnWndProc = WndProc_GraphicGroup;
   RegisterClassEx(&wndClass);
-
-  hInstance = wndClass.hInstance;
 
   ACCEL accel7[7];
   accel7[0].fVirt = FVIRTKEY | FCONTROL;
@@ -103,12 +96,6 @@ void __vectorcall RePagPrgDX_Begin(void)
 
   vthlDialoge = COListV(vmDialog, true);
   vthlThreadId = COListV(vmDialog, true);
-  vthlWndKlassen = COListV(true);
-  InitializeCriticalSectionAndSpinCount(&thstWndClass.csWndClass, 1000);
-  thstWndClass.bBreak = false;
-  heWndKlassen = CreateEvent(NULL, false, false, NULL);
-  hthWndKlassen = CreateThread(NULL, 0, thDeleteWndClass, &thstWndClass, CREATE_SUSPENDED, NULL);
-  if(hthWndKlassen){ SetThreadPriority(hthWndKlassen, THREAD_PRIORITY_IDLE); ResumeThread(hthWndKlassen); }
 
   CoInitialize(NULL);
 }
@@ -119,15 +106,7 @@ void __vectorcall RePagPrgDX_End(void)
 
   DestroyAcceleratorTable(hAccelerator);
   DeleteTimerQueueEx(htqTimerQueue, INVALID_HANDLE_VALUE);
-  UnregisterClass(pcRePag_GraphicGroup, hInstance);
-
-  EnterCriticalSection(&thstWndClass.csWndClass);
-  thstWndClass.bBreak = true;
-  LeaveCriticalSection(&thstWndClass.csWndClass);
-
-  SetEvent(heWndKlassen);
-  Sleep(500);
-  CloseHandle(hthWndKlassen);
+  UnregisterClass(pcRePag_GraphicGroup, GetModuleHandle(NULL));
 
   VMFreiV(vthlDialoge); VMFreiV(vthlThreadId);
   FreeVirtualMem(vmDialog);
@@ -136,11 +115,6 @@ void __vectorcall RePagPrgDX_End(void)
 VMEMORY __vectorcall RePag::DirectX::VMDialog(void)
 {
   return vmDialog;
-}
-//-------------------------------------------------------------------------------------------------------------------------------------------
-HINSTANCE __vectorcall RePag::DirectX::Hinstance(void)
-{
-  return hInstance;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 HACCEL __vectorcall RePag::DirectX::Accelerator(void)
@@ -155,7 +129,7 @@ HANDLE __vectorcall RePag::DirectX::TimerQueue(void)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::Cursorform(_In_ const char* pcCursor)
 {
-  (pcCursor == NULL ? SetCursor(NULL) : SetCursor(LoadCursor(hInstance, pcCursor)));
+  (pcCursor == NULL ? SetCursor(NULL) : SetCursor(LoadCursor(GetModuleHandle(NULL), pcCursor)));
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::InsertAccelerator(_In_ const ACCEL* pacTasten, _In_ int iNumber)
@@ -167,36 +141,6 @@ void __vectorcall RePag::DirectX::InsertAccelerator(_In_ const ACCEL* pacTasten,
   MemCopy(&vacTasten[iKurzTasten], pacTasten, sizeof(ACCEL) * iNumber);
   hAccelerator = CreateAcceleratorTable(vacTasten, iKurzTasten + iNumber);
   free(vacTasten);
-}
-//-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall DeleteWndClass(_In_ ATOM atWndClass)
-{
-  ATOM* patWndKlasse = (ATOM*)VMBlock(2); MemCopy(patWndKlasse, &atWndClass, 2);
-  vthlWndKlassen->ThToEnd(patWndKlasse);
-  SetEvent(heWndKlassen);
-}
-//-------------------------------------------------------------------------------------------------------------------------------------------
-DWORD WINAPI thDeleteWndClass(void* pvParam)
-{
-  void* pvIterator;
-  TryEnterCriticalSection(&thstWndClass.csWndClass);
-  while(!((STTHWndClass*)pvParam)->bBreak){
-    LeaveCriticalSection(&thstWndClass.csWndClass);
-    pvIterator = vthlWndKlassen->ThIteratorToBegin_Lock();
-    while(pvIterator){
-      if(UnregisterClass(MAKEINTATOM(*((ATOM*)vthlWndKlassen->Element(pvIterator))), hInstance)) vthlWndKlassen->DeleteFirstElement(pvIterator, true);
-    }
-    vthlWndKlassen->ThIteratorEnd();
-    WaitForSingleObject(heWndKlassen, INFINITE);
-    TryEnterCriticalSection(&thstWndClass.csWndClass);
-  }
-
-  LeaveCriticalSection(&thstWndClass.csWndClass);
-  DeleteCriticalSection(&thstWndClass.csWndClass);
-  CloseHandle(heWndKlassen);
-  vthlWndKlassen->ThDeleteList(false);
-  VMFreiV(vthlWndKlassen);
-  return NULL;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 HRESULT __vectorcall RePag::DirectX::CreateDeviceIndependentResources(_Out_ STDeviceResources* pstDeviceResources)

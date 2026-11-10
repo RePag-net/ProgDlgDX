@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package >
+  <metadata>
+    <id>RePag.DirectX</id>
+    <version>1.0.1</version>
+    <authors>René Pagel</authors>
+    <owners>RePag</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <projectUrl>https://repag.net/</projectUrl>
+    <icon>content\NuGetLogo.png</icon>
+    <description>Application and GUI-Elements</description>
+    <summary>
+      Contains all DirectX elements for standard elements.
+    </summary>
+    <releaseNotes>https://github.com/RePag-net/RePag-net.github.io/releases/tag/3.0.1</releaseNotes>
+    <copyright>Copyright 2026</copyright>
+    <tags>native RePag DirectX</tags>
+    <dependencies>
+      <group targetFramework="native0.0">
+        <dependency version="2.4.7" id="RePag.Core"/>
+        <dependency version="3.16.1" id="RePag.FileVersion"/>
+        <dependency version="2.27.7" id="RePag.System"/>
+      </group>     
+    </dependencies>
+  </metadata>
+  <files>
+		<file src="Release.txt" target="content"/>
+		<file src="..\..\content\NuGetLogo.png" target="content"/>
+		<file src="..\..\Include\ProgDlgDX.h" target="include"/>
+		<file src="..\..\Include\StdElemDX.h" target="include"/>
+		<file src="..\..\Include\Menu.h" target="include"/>
+		<file src="..\..\Include\Fieldsizes.h" target="include"/>
+		<file src="..\..\Release\x86\ProgDlgDX.dll" target="runtimes\x86\native"/>
+		<file src="..\..\Release\x86\ProgDlgDX.lib" target="lib\x86\native"/>
+		<file src="..\..\Release\x86\ProgDlgDX.pdb" target="pdb\x86\native"/>
+		<file src="..\..\Release\x86\StdElemDX.dll" target="runtimes\x86\native"/>
+		<file src="..\..\Release\x86\StdElemDX.lib" target="lib\x86\native"/>
+		<file src="..\..\Release\x86\StdElemDX.pdb" target="pdb\x86\native"/>
+		<file src="..\..\Release\x64\ProgDlgDX.dll" target="runtimes\x64\native"/>
+		<file src="..\..\Release\x64\ProgDlgDX.lib" target="lib\x64\native"/>
+		<file src="..\..\Release\x64\ProgDlgDX.pdb" target="pdb\x64\native"/>
+		<file src="..\..\Release\x64\StdElemDX.dll" target="runtimes\x64\native"/>
+		<file src="..\..\Release\x64\StdElemDX.lib" target="lib\x64\native"/>
+		<file src="..\..\Release\x64\StdElemDX.pdb" target="pdb\x64\native"/>
+  </files>
+</package>

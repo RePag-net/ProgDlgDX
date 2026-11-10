@@ -1,7 +1,7 @@
 /******************************************************************************
 MIT License
 
-Copyright(c) 2025 René Pagel
+Copyright(c) 2026 René Pagel
 
 Filename: OGraphicGroupD2.cpp
 For more information see https://github.com/RePag-net/ProgDlgDX
@@ -30,15 +30,15 @@ SOFTWARE.
 #define _WM_Command ((STTHWM_CommandGG*)pvParam)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 COGraphicGroup* __vectorcall RePag::DirectX::COGraphicGroupV(_In_ const char* pcWindowName, _In_ unsigned int uiIDElement,
-																												 _In_ STDeviceResources* pstDeviceResourcesA)
+																														 _In_ STDeviceResources* pstDeviceResourcesA)
 {
 	COGraphicGroup* vGraphicGroup = (COGraphicGroup*)VMBlock(vmDialog, sizeof(COGraphicGroup));
 	vGraphicGroup->COGraphicGroupV((BYTE*)vmDialog, pcWindowName, uiIDElement, pstDeviceResourcesA);
 	return vGraphicGroup;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-COGraphicGroup* __vectorcall RePag::DirectX::COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiIDElement,
-																												 _In_ STDeviceResources* pstDeviceResourcesA)
+COGraphicGroup* __vectorcall RePag::DirectX::COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, 
+																														 _In_ unsigned int uiIDElement, _In_ STDeviceResources* pstDeviceResourcesA)
 {
 	COGraphicGroup* vGraphicGroup = (COGraphicGroup*)VMBlock(vmMemory, sizeof(COGraphicGroup));
 	vGraphicGroup->COGraphicGroupV((BYTE*)vmMemory, pcWindowName, uiIDElement, pstDeviceResourcesA);
@@ -87,7 +87,7 @@ namespace RePag
 				case WM_SIZE			: pGraphicGroup = (COGraphicGroup*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 														if(pGraphicGroup) pGraphicGroup->WM_Size(lParam);
 														return NULL;
-				case WM_USER			: ((COGraphicGroup*)GetWindowLongPtr(hWnd, GWLP_USERDATA))->InitPaint();
+				case WM_INITPAINT	: ((COGraphicGroup*)GetWindowLongPtr(hWnd, GWLP_USERDATA))->WM_InitPaint();
 														return NULL;
 				case WM_COMMAND		:	pGraphicGroup = (COGraphicGroup*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 														if(pGraphicGroup->pfnWM_Command){ pGraphicGroup->WM_Command_GraphicGroup(uiMessage, wParam, lParam); return NULL; }
@@ -102,8 +102,8 @@ namespace RePag
 	}
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COGraphicGroup::COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiDElementA,
-																																	_In_ STDeviceResources* pstDeviceResourcesA)
+void __vectorcall RePag::DirectX::COGraphicGroup::COGraphicGroupV(_In_ const VMEMORY vmMemory, _In_ const char* pcWindowName,
+																																	_In_ unsigned int uiDElementA, _In_ STDeviceResources* pstDeviceResourcesA)
 {
 	COGraphicV(vmMemory, pcRePag_GraphicGroup, pcWindowName, uiDElementA, pstDeviceResourcesA);
 	pstDeviceResources->ifdwriteFactory7->CreateTextFormat(L"Arial", NULL, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
@@ -163,7 +163,7 @@ void __vectorcall RePag::DirectX::COGraphicGroup::OnPaint(void)
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COGraphicGroup::InitPaint(void)
+void __vectorcall RePag::DirectX::COGraphicGroup::WM_InitPaint(void)
 {
 	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
@@ -232,7 +232,7 @@ void __vectorcall RePag::DirectX::COGraphicGroup::WM_Command_GraphicGroup(_In_ u
 	if(stthWM_Command->hThread){ SetThreadPriority(stthWM_Command->hThread, THREAD_PRIORITY_NORMAL); ResumeThread(stthWM_Command->hThread); }
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COGraphicGroup::CreteWindowInGroup(COGraphic* pGraphic, long lHeightA, long lWidthA, long lPos_x, long lPos_y)
+void __vectorcall RePag::DirectX::COGraphicGroup::CreateWindowInGroup(COGraphic* pGraphic, long lHeightA, long lWidthA, long lPos_x, long lPos_y)
 {
 	pGraphic->bGraphicGroup = true;
 	pGraphic->CreateWindowGraphic(hWndElement, lHeightA, lWidthA, lPos_x, lPos_y);
@@ -275,10 +275,46 @@ void __vectorcall RePag::DirectX::COGraphicGroup::LinearGradientEndPoint(_Out_ D
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COGraphicGroup::GradientStops(_Out_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
+void __vectorcall RePag::DirectX::COGraphicGroup::GetGradientStops(_Out_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
 {
 	ThreadSafe_Begin();
 	gs2GradientStopsA[0] = gs2GradientStops[0];
 	gs2GradientStopsA[1] = gs2GradientStops[1];
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COGraphicGroup::SetGradientStops(_In_ D2D1_GRADIENT_STOP gs2GradientStopsA[2])
+{
+	ThreadSafe_Begin();
+	gs2GradientStops[0] = gs2GradientStopsA[0];
+	gs2GradientStops[1] = gs2GradientStopsA[1];
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COGraphicGroup::SetGradientColor_1_0(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha)
+{
+	ThreadSafe_Begin();
+	crfGradient_1_0 = D2D1::ColorF(RGB(ucBlue, ucGreen, ucRed), fAlpha);
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COGraphicGroup::SetGradientColor_1_0(_In_ D2D1_COLOR_F& crfGradient)
+{
+	ThreadSafe_Begin();
+	crfGradient_1_0 = crfGradient;
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COGraphicGroup::SetGradientColor_2_1(_In_ unsigned char ucRed, _In_ unsigned char ucGreen, _In_ unsigned char ucBlue, _In_ float fAlpha)
+{
+	ThreadSafe_Begin();
+	crfGradient_2_1 = D2D1::ColorF(RGB(ucBlue, ucGreen, ucRed), fAlpha);
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COGraphicGroup::SetGradientColor_2_1(_In_ D2D1_COLOR_F& crfGradient)
+{
+	ThreadSafe_Begin();
+	crfGradient_2_1 = crfGradient;
 	ThreadSafe_End();
 }
