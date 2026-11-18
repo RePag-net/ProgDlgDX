@@ -125,7 +125,7 @@ void __vectorcall RePag::DirectX::CODialog::CODialogV(_In_ const VMEMORY vmMemor
 
 	vstWindowConstraction = (STWindowConstraction*)VMBlock(sizeof(STWindowConstraction));
 	vstWindowConstraction->dwWindowStyle = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE | WS_CLIPCHILDREN;
-	vstWindowConstraction->dwExtendStyle = WS_EX_TOOLWINDOW;
+	vstWindowConstraction->dwExtendStyle = WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP;
 	vstWindowConstraction->asName = pcWindowName;
 
 	vstWindowConstraction->wndClass.cbSize = sizeof(WNDCLASSEX);

@@ -97,7 +97,7 @@ void __vectorcall RePagPrgDX_Begin(void)
   vthlDialoge = COListV(vmDialog, true);
   vthlThreadId = COListV(vmDialog, true);
 
-  CoInitialize(NULL);
+  CoInitializeEx(NULL, COINIT_MULTITHREADED);
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePagPrgDX_End(void)

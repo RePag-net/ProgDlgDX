@@ -53,7 +53,6 @@ namespace RePag
         void __vectorcall Background_Rectangle(ID2D1GradientStopCollection*& ifGradientStops, D2D1_POINT_2F& ptfStartPoint, D2D1_POINT_2F& ptfEndPoint);
 
       public:
-        VMEMORY __vectorcall COFreiV(void);
         void __vectorcall WindowStyle(_In_ DWORD dwWindowStyleA);
         void __vectorcall ExtendStyle(_In_ DWORD dwExtendStyleA);
         void __vectorcall CreateWindowGraphic(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);

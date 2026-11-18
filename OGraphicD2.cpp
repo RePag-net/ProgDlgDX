@@ -36,16 +36,11 @@ void __vectorcall RePag::DirectX::COGraphic::COGraphicV(_In_ const VMEMORY vmMem
 
 	vstWindowConstraction = (STWindowConstraction*)VMBlock(sizeof(STWindowConstraction));
 	vstWindowConstraction->dwWindowStyle = WS_CHILDWINDOW | WS_VISIBLE | WS_CLIPSIBLINGS;
-	vstWindowConstraction->dwExtendStyle = WS_EX_LEFT | WS_EX_NOPARENTNOTIFY;
+	vstWindowConstraction->dwExtendStyle = WS_EX_LEFT | WS_EX_NOPARENTNOTIFY | WS_EX_NOREDIRECTIONBITMAP;
 	vstWindowConstraction->uiIDElement = uiElementA;
 	vstWindowConstraction->asWindowName = pcWindowName;
 	vstWindowConstraction->asClassName = pcClassName;
 	bGraphicGroup = false;
-}
-//-------------------------------------------------------------------------------------------------------------------------------------------
-VMEMORY __vectorcall RePag::DirectX::COGraphic::COFreiV(void)
-{
-	return ((COElement*)this)->COFreiV();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COGraphic::WindowStyle(_In_ DWORD dwWindowStyleA)
@@ -55,7 +50,7 @@ void __vectorcall RePag::DirectX::COGraphic::WindowStyle(_In_ DWORD dwWindowStyl
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COGraphic::ExtendStyle(_In_ DWORD dwExtendStyleA)
 {
-	if(vstWindowConstraction) vstWindowConstraction->dwExtendStyle = dwExtendStyleA | WS_EX_NOPARENTNOTIFY;
+	if(vstWindowConstraction) vstWindowConstraction->dwExtendStyle = dwExtendStyleA | WS_EX_NOPARENTNOTIFY | WS_EX_NOREDIRECTIONBITMAP;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COGraphic::CreateWindowGraphic(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA,
