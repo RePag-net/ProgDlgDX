@@ -69,6 +69,7 @@ namespace RePag
 		protected:
 			VMEMORY vmMemory;
 			HWND hWndElement;
+			bool bInitPaint;
 			long lHeight;
 			long lWidth;
 			POINT ptPosition;

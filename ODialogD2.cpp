@@ -215,17 +215,21 @@ void __vectorcall RePag::DirectX::CODialog::OnPaint(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::WM_InitPaint(void)
 {
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
-	
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
-		ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
-	};
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
 
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
+			ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
+		};
+
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::WM_Size(LPARAM lParam)
@@ -234,6 +238,8 @@ void __vectorcall RePag::DirectX::CODialog::WM_Size(LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
+
 		OnRender();
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
@@ -266,7 +272,6 @@ void __vectorcall RePag::DirectX::CODialog::WM_Close(void)
  		vthlDialoge->DeleteFirstElement(pvDialoge, false);
 	}
 	vthlDialoge->ThIteratorEnd();
-
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODialog::SetFont(STFont& stFont)

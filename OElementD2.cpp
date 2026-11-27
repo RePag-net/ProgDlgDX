@@ -32,6 +32,7 @@ void __vectorcall RePag::DirectX::COElement::COElementV(_In_ const VMEMORY vmMem
 	vmMemory = vmMemoryA;
 	pstDeviceResources = pstDeviceResourcesA;
 	hWndElement = nullptr;
+	bInitPaint = false;
 	crfBackground = D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.0f);
 
 	stThread.ucFunction = stThread.dwActive = stThread.ucWait = 0; stThread.dwMain = stThread.dwActive = GetCurrentThreadId();

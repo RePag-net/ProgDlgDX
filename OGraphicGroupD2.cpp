@@ -165,17 +165,21 @@ void __vectorcall RePag::DirectX::COGraphicGroup::OnPaint(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COGraphicGroup::WM_InitPaint(void)
 {
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
 
-	if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
-		ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
-	};
+		if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
+			ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
+		};
 
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COGraphicGroup::WM_Size(LPARAM lParam)
@@ -184,6 +188,8 @@ void __vectorcall RePag::DirectX::COGraphicGroup::WM_Size(LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
+
 		OnRender();
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
