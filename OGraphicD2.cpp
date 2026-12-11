@@ -87,7 +87,7 @@ void __vectorcall RePag::DirectX::COGraphic::SetVisible(_In_ bool bVisible)
 	else{ if(hWndElement == GetFocus()) SetFocus(GetParent(hWndElement)); ShowWindow(hWndElement, SW_HIDE); }
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-bool __vectorcall RePag::DirectX::COGraphic::Visible(void)
+bool __vectorcall RePag::DirectX::COGraphic::IsVisible(void)
 {
 	return IsWindowVisible(hWndElement);
 }

@@ -58,7 +58,7 @@ namespace RePag
         void __vectorcall CreateWindowGraphic(_In_ HWND hWndMain, _In_ long lHeightA, _In_ long lWidthA, _In_ long lPos_x, _In_ long lPos_y);
         unsigned int __vectorcall IDElement(void);
         void __vectorcall SetVisible(_In_ bool bVisible);
-        bool __vectorcall Visible(void);
+        bool __vectorcall IsVisible(void);
         bool bGraphicGroup;
 		};
 		//---------------------------------------------------------------------------------------------------------------------------------------
